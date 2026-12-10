@@ -1,6 +1,7 @@
 import { EXAMPLE_COMMANDS, type LedgerAccountId } from '@openv/contracts';
 import { formatMinorUnits, parseMajorUnits } from '@openv/shared';
 import { Ledger, Routing } from '@openv/sdk-server';
+import { toggleTick } from './hooks.ts';
 
 // Server console: `example pay <from> <to> <amount>`, `example room <server id>`. Shows a module moving money through the ledger as
 // `resource:openv-example`, and the kernel refusing a transfer out of the mint account.
@@ -9,6 +10,7 @@ RegisterCommand(
   async (source: number, args: string[]) => {
     if (source !== 0) return;
     const [verb, from, to, amount] = args;
+    if (verb === 'tick') return console.log(toggleTick());
     if (verb === 'room' && from) {
       const bucket = Routing.named('example:room', { label: 'example room', autoRelease: true });
       const moved = Routing.movePlayer(Number(from), bucket);
