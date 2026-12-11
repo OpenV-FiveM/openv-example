@@ -3,6 +3,7 @@ import { formatMinorUnits, parseMajorUnits } from '@openv/shared';
 import { Ledger, Routing } from '@openv/sdk-server';
 import { topGreeters } from '../services/greetings.ts';
 import { toggleTick } from './hooks.ts';
+import { currentGreeting } from './settings.ts';
 
 // Server console: `example pay <from> <to> <amount>`, `example room <server id>`. Shows a module moving money through the ledger as
 // `resource:openv-example`, and the kernel refusing a transfer out of the mint account.
@@ -12,6 +13,7 @@ RegisterCommand(
     if (source !== 0) return;
     const [verb, from, to, amount] = args;
     if (verb === 'tick') return console.log(toggleTick());
+    if (verb === 'greeting') return console.log(currentGreeting());
     if (verb === 'greeters') {
       const top = await topGreeters();
       if (!top.ok) return console.log(`refused: ${top.reason}`);
@@ -27,7 +29,7 @@ RegisterCommand(
     const gross = amount ? parseMajorUnits(amount) : null;
     if (verb !== 'pay' || !from || !to || gross === null)
       return console.log(
-        'usage: example pay <from account> <to account> <amount> | example room <server id> | example tick | example greeters',
+        'usage: example pay <from account> <to account> <amount> | example room <server id> | example tick | example greeters | example greeting',
       );
     const result = await Ledger.transfer({
       from: Number(from) as LedgerAccountId,
