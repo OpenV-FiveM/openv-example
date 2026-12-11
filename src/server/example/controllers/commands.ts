@@ -1,6 +1,7 @@
 import { EXAMPLE_COMMANDS, type LedgerAccountId } from '@openv/contracts';
 import { formatMinorUnits, parseMajorUnits } from '@openv/shared';
 import { Ledger, Routing } from '@openv/sdk-server';
+import { topGreeters } from '../services/greetings.ts';
 import { toggleTick } from './hooks.ts';
 
 // Server console: `example pay <from> <to> <amount>`, `example room <server id>`. Shows a module moving money through the ledger as
@@ -11,6 +12,13 @@ RegisterCommand(
     if (source !== 0) return;
     const [verb, from, to, amount] = args;
     if (verb === 'tick') return console.log(toggleTick());
+    if (verb === 'greeters') {
+      const top = await topGreeters();
+      if (!top.ok) return console.log(`refused: ${top.reason}`);
+      if (top.value.length === 0) return console.log('no greetings yet');
+      for (const row of top.value) console.log(`account ${row.account_id}: ${row.greetings}`);
+      return;
+    }
     if (verb === 'room' && from) {
       const bucket = Routing.named('example:room', { label: 'example room', autoRelease: true });
       const moved = Routing.movePlayer(Number(from), bucket);
@@ -19,7 +27,7 @@ RegisterCommand(
     const gross = amount ? parseMajorUnits(amount) : null;
     if (verb !== 'pay' || !from || !to || gross === null)
       return console.log(
-        'usage: example pay <from account> <to account> <amount> | example room <server id>',
+        'usage: example pay <from account> <to account> <amount> | example room <server id> | example tick | example greeters',
       );
     const result = await Ledger.transfer({
       from: Number(from) as LedgerAccountId,
