@@ -41,6 +41,16 @@ RegisterCommand(
       });
       return console.log(`example: confirm ${accepted ? 'accepted' : 'declined'}`);
     }
+    if (args[0] === 'progress') {
+      const duration = Math.min(60_000, Math.max(500, Number(args[1]) || 5000));
+      const result = await Ui.progress({
+        label: 'Stretching',
+        duration,
+        controls: { movement: true, combat: true },
+        animation: { scenario: 'WORLD_HUMAN_MUSCLE_FLEX' },
+      });
+      return console.log(`example: progress ${result}`);
+    }
     if (args[0] === 'me') {
       const me = Characters.local();
       return console.log(

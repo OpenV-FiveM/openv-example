@@ -14,6 +14,15 @@ RegisterCommand(
     const [verb, from, to, amount] = args;
     if (verb === 'tick') return console.log(toggleTick());
     if (verb === 'greeting') return console.log(currentGreeting());
+    if (verb === 'work' && from) {
+      const work = await Ui.progress(Number(from), {
+        label: 'Working',
+        duration: 6000,
+        controls: { movement: true },
+      });
+      if (!work.ok) return console.log(`refused: ${work.reason}`);
+      return console.log(`player ${from}: ${work.value}`);
+    }
     if (verb === 'ask' && from) {
       const answer = await Ui.confirm(Number(from), {
         title: 'Server question',
@@ -42,7 +51,7 @@ RegisterCommand(
     const gross = amount ? parseMajorUnits(amount) : null;
     if (verb !== 'pay' || !from || !to || gross === null)
       return console.log(
-        'usage: example pay <from account> <to account> <amount> | example room <server id> | example ask <server id> | example tick | example greeters | example greeting',
+        'usage: example pay <from account> <to account> <amount> | example room <server id> | example ask <server id> | example work <server id> | example tick | example greeters | example greeting',
       );
     const result = await Ledger.transfer({
       from: Number(from) as LedgerAccountId,
