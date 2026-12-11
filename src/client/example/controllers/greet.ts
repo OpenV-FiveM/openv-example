@@ -81,6 +81,64 @@ RegisterCommand(
       });
       return console.log(`example: input ${values ? JSON.stringify(values) : 'cancelled'}`);
     }
+    if (args[0] === 'settings') {
+      const extras = Ui.menu('example_extras', 'Extras');
+      extras.checkbox('Roof rack', { checked: false }, (on) => console.log(`example: roof rack ${on}`));
+      extras.back('Back');
+      const menu = Ui.menu(
+        'example_settings',
+        'Settings',
+        { onClose: () => console.log('example: settings closed') },
+        { canLoseFocus: true },
+      );
+      menu.text('Paint', ['heading']);
+      menu.colorPicker({ value: { r: 47, g: 212, b: 193 } }, (c) =>
+        console.log(`example: colour ${JSON.stringify(c)}`),
+      );
+      menu.colorList(
+        {
+          label: 'Pearlescent',
+          value: 0,
+          colors: [
+            { label: 'White', hex: '#f1f3f5' },
+            { label: 'Red', hex: '#d93b3b' },
+            { label: 'Blue', hex: '#3b6fd9' },
+          ],
+        },
+        (i) => console.log(`example: pearlescent ${i}`),
+      );
+      menu.slider('Tint', { min: 0, max: 100, step: 5, value: 40 }, (v) => console.log(`example: tint ${v}`));
+      menu.ticker(
+        'Wheels',
+        { min: 0, max: 3, value: 0, choices: ['Stock', 'Sport', 'Muscle', 'Offroad'] },
+        (v) => console.log(`example: wheels ${v}`),
+      );
+      const plate = menu.input('Plate text', { maxLength: 8, value: 'OPENV' }, (v) =>
+        console.log(`example: plate ${v}`),
+      );
+      menu.select(
+        'Plate style',
+        {
+          value: 'blue',
+          options: [
+            { value: 'blue', label: 'Blue on white' },
+            { value: 'yellow', label: 'Yellow on black' },
+          ],
+        },
+        (v) => console.log(`example: style ${v}`),
+      );
+      menu.number('Livery', { min: 0, max: 10, value: 2 }, (v) => console.log(`example: livery ${v}`));
+      menu.submenu('Extras', extras);
+      const clicks = { n: 0 };
+      const counter = menu.advanced('Press me', { secondary: '0' }, () => {
+        clicks.n += 1;
+        menu.update(counter, { secondary: String(clicks.n) });
+        menu.update(plate, { value: `OPENV${clicks.n}`.slice(0, 8) });
+      });
+      menu.button('Close', { tone: 'danger' }, () => menu.close());
+      menu.show();
+      return;
+    }
     if (args[0] === 'menu') {
       const choice = await Ui.listMenu({
         main: {
