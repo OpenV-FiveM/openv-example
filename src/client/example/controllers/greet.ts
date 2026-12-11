@@ -1,5 +1,11 @@
-import { EXAMPLE_COMMANDS, EXAMPLE_RPCS, EXAMPLE_STATE_KEY } from '@openv/contracts';
-import { Characters, Rpc, State, Zones } from '@openv/sdk-client';
+import {
+  EXAMPLE_COMMANDS,
+  EXAMPLE_RPCS,
+  EXAMPLE_STATE_KEY,
+  NOTIFY_TYPES,
+  type NotifyType,
+} from '@openv/contracts';
+import { Characters, Rpc, State, Ui, Zones } from '@openv/sdk-client';
 import { describeKeys } from './keys.ts';
 
 // F8: `example [note]`. Everything printed comes from the server except the client's own zone hint.
@@ -7,6 +13,34 @@ RegisterCommand(
   EXAMPLE_COMMANDS.example,
   async (_source: number, args: string[]) => {
     if (args[0] === 'keys') return console.log(`example: ${describeKeys()}`);
+    if (args[0] === 'notify') {
+      const type = (NOTIFY_TYPES as readonly string[]).includes(args[1] ?? '')
+        ? (args[1] as NotifyType)
+        : 'info';
+      const message = args.slice(2).join(' ') || `A ${type} notification from openv-example`;
+      return console.log(`example: notify ${Ui.notify({ type, message }) ? 'shown' : 'refused'}`);
+    }
+    if (args[0] === 'persist') {
+      const on = args[1] !== 'off';
+      if (on)
+        Ui.notify({
+          type: 'info',
+          id: 'example:persist',
+          title: 'Persistent',
+          message: 'Stays until `example persist off`',
+        });
+      else Ui.notifyRemove('example:persist');
+      return;
+    }
+    if (args[0] === 'confirm') {
+      const accepted = await Ui.confirm({
+        title: 'Are you sure?',
+        description: 'openv-example asks. Escape declines.',
+        accept: 'Yes',
+        deny: 'No',
+      });
+      return console.log(`example: confirm ${accepted ? 'accepted' : 'declined'}`);
+    }
     if (args[0] === 'me') {
       const me = Characters.local();
       return console.log(

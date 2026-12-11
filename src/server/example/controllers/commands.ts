@@ -1,6 +1,6 @@
 import { EXAMPLE_COMMANDS, type LedgerAccountId } from '@openv/contracts';
 import { formatMinorUnits, parseMajorUnits } from '@openv/shared';
-import { Ledger, Routing } from '@openv/sdk-server';
+import { Ledger, Routing, Ui } from '@openv/sdk-server';
 import { topGreeters } from '../services/greetings.ts';
 import { toggleTick } from './hooks.ts';
 import { currentGreeting } from './settings.ts';
@@ -14,6 +14,19 @@ RegisterCommand(
     const [verb, from, to, amount] = args;
     if (verb === 'tick') return console.log(toggleTick());
     if (verb === 'greeting') return console.log(currentGreeting());
+    if (verb === 'ask' && from) {
+      const answer = await Ui.confirm(Number(from), {
+        title: 'Server question',
+        description: 'openv-example asks from the server console. Accept?',
+      });
+      if (!answer.ok) return console.log(`refused: ${answer.reason}`);
+      Ui.notify(Number(from), {
+        type: answer.value ? 'success' : 'info',
+        title: 'Answer recorded',
+        message: answer.value ? 'You accepted' : 'You declined',
+      });
+      return console.log(`player ${from} ${answer.value ? 'accepted' : 'declined'}`);
+    }
     if (verb === 'greeters') {
       const top = await topGreeters();
       if (!top.ok) return console.log(`refused: ${top.reason}`);
@@ -29,7 +42,7 @@ RegisterCommand(
     const gross = amount ? parseMajorUnits(amount) : null;
     if (verb !== 'pay' || !from || !to || gross === null)
       return console.log(
-        'usage: example pay <from account> <to account> <amount> | example room <server id> | example tick | example greeters | example greeting',
+        'usage: example pay <from account> <to account> <amount> | example room <server id> | example ask <server id> | example tick | example greeters | example greeting',
       );
     const result = await Ledger.transfer({
       from: Number(from) as LedgerAccountId,
