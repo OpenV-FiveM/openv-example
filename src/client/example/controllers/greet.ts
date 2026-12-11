@@ -51,6 +51,41 @@ RegisterCommand(
       });
       return console.log(`example: progress ${result}`);
     }
+    if (args[0] === 'input') {
+      const values = await Ui.input({
+        title: 'Give cash',
+        label: 'Amount to give',
+        fields: [
+          { id: 'amount', type: 'number', label: 'Amount', min: 1, max: 9_999_999, required: true },
+          {
+            id: 'reason',
+            type: 'select',
+            label: 'Reason',
+            options: [
+              { value: 'gift', label: 'Gift' },
+              { value: 'debt', label: 'Paying a debt' },
+            ],
+          },
+          { id: 'note', type: 'multiline', label: 'Note', maxLength: 200 },
+        ],
+      });
+      return console.log(`example: input ${values ? JSON.stringify(values) : 'cancelled'}`);
+    }
+    if (args[0] === 'menu') {
+      const choice = await Ui.listMenu({
+        main: {
+          label: 'Vending machine',
+          items: [
+            { label: 'Buy drink', description: '$2.00', icon: 'drop', value: 'drink' },
+            { label: 'Buy snack', description: '$3.00', icon: 'food', value: 'snack' },
+            { label: 'More', submenu: 'more' },
+            { label: 'Out of order', disabled: true, icon: 'alert' },
+          ],
+        },
+        more: { label: 'More', items: [{ label: 'Report broken', icon: 'alert', value: 'report' }] },
+      });
+      return console.log(`example: menu ${choice ?? 'closed'}`);
+    }
     if (args[0] === 'me') {
       const me = Characters.local();
       return console.log(
