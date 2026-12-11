@@ -51,6 +51,16 @@ RegisterCommand(
       });
       return console.log(`example: progress ${result}`);
     }
+    if (args[0] === 'prompt') {
+      if (args[1] === 'off') return Ui.actionHide('example:prompt');
+      Ui.actionShow('example:prompt', '{keybind}secondary_action{/keybind} Wave at people');
+      return;
+    }
+    if (args[0] === 'info') {
+      if (args[1] === 'off') return Ui.infoClose();
+      Ui.infoShow('Blackjack', 'Minimum bet $100\nMaximum bet $5,000\nDealer stands on 17');
+      return;
+    }
     if (args[0] === 'input') {
       const values = await Ui.input({
         title: 'Give cash',
